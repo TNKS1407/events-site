@@ -1,25 +1,25 @@
 {
   "event": {
-    "name": "春の歓迎会",
+    "name": "春の歓迎会（デモ）",
     "date": "2026-04-10",
     "totalAmount": 35000,
     "roundUnit": 500,
     "roundMode": "ceil",
-    "payerName": "田中"
+    "payerName": ""
   },
   "participants": [
-    { "name": "田中", "weight": 1, "attendance": "参加", "collected": "済", "amount": 5000 },
-    { "name": "鈴木", "weight": 1, "attendance": "参加", "collected": "未", "amount": 5000 },
-    { "name": "山田", "weight": 1, "attendance": "参加", "collected": "済", "amount": 5000 },
-    { "name": "佐藤", "weight": 1, "attendance": "参加", "collected": "未", "amount": 5000 },
-    { "name": "高橋", "weight": 1, "attendance": "参加", "collected": "済", "amount": 5000 },
-    { "name": "伊藤", "weight": 0.5, "attendance": "参加", "collected": "未", "amount": 2500 },
-    { "name": "渡辺", "weight": 0, "attendance": "欠席", "collected": "—", "amount": 0 }
+    { "name": "田中", "weight": 1, "attendance": "参加", "collected": "はい", "amount": 5000 },
+    { "name": "鈴木", "weight": 1, "attendance": "参加", "collected": "いいえ", "amount": 5000 },
+    { "name": "山田", "weight": 1, "attendance": "参加", "collected": "はい", "amount": 5000 },
+    { "name": "佐藤", "weight": 1, "attendance": "参加", "collected": "いいえ", "amount": 5000 },
+    { "name": "高橋", "weight": 1, "attendance": "参加", "collected": "はい", "amount": 5000 },
+    { "name": "伊藤", "weight": 0.5, "attendance": "参加", "collected": "いいえ", "amount": 2500 },
+    { "name": "渡辺", "weight": 0, "attendance": "不参加", "collected": "いいえ", "amount": 0 }
   ],
   "summary": {
     "total": 35000,
     "roundedSum": 27500,
-    "delta": 0,
+    "delta": -7500,
     "outstanding": 12500
   }
 }

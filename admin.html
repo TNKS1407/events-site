@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>イベント会計 — 管理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#fdf6fb;--surface:#fff0f8;--surface2:#fce8f4;
+      --border:#f0c8e0;--accent1:#c87ec0;--accent2:#e86fa0;
+      --accent3:#5bbfb0;--text:#3d2848;--text-muted:#9a7aaa;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Nunito','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    header{position:sticky;top:0;z-index:10;background:rgba(253,246,251,0.92);backdrop-filter:blur(12px);border-bottom:1.5px solid var(--border);}
+    .header-inner{max-width:720px;margin:0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;}
+    .logo{font-size:1rem;font-weight:800;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .header-actions{display:flex;gap:0.5rem;}
+    main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 3rem;}
+    .section{margin-bottom:1.25rem;}
+    .section-title{font-size:0.78rem;font-weight:800;color:var(--text-muted);margin-bottom:0.6rem;letter-spacing:0.05em;}
+    .card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;box-shadow:0 2px 12px rgba(200,126,192,0.08);}
+    .field{margin-bottom:0.875rem;}
+    label{display:block;font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:0.3rem;}
+    input[type=text],input[type=date],input[type=number],select{
+      width:100%;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;
+      padding:0.45rem 0.75rem;border:1.5px solid var(--border);border-radius:8px;
+      background:var(--surface);color:var(--text);outline:none;
+    }
+    input:focus,select:focus{border-color:var(--accent1);}
+    .field-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+    /* Participants */
+    .p-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;}
+    .p-row{
+      background:var(--surface);border:1.5px solid var(--border);border-radius:10px;
+      padding:0.6rem 0.75rem;display:grid;gap:0.4rem;
+      grid-template-columns:1fr 64px 90px 84px 28px;align-items:center;
+    }
+    .p-row input,
+    .p-row select{font-size:0.82rem;padding:0.3rem 0.4rem;border-radius:6px;}
+    .p-row .del{
+      background:none;border:none;cursor:pointer;color:var(--text-muted);
+      font-size:1rem;padding:0.2rem;border-radius:4px;transition:color 0.15s;
+    }
+    .p-row .del:hover{color:var(--accent2);}
+    .p-header{
+      display:grid;gap:0.4rem;
+      grid-template-columns:1fr 64px 90px 84px 28px;
+      font-size:0.72rem;font-weight:800;color:var(--text-muted);padding:0 0.75rem;margin-bottom:0.1rem;
+    }
+    /* Summary */
+    .summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem;}
+    .sum-item{background:var(--surface2);border-radius:10px;padding:0.6rem 0.75rem;}
+    .sum-label{font-size:0.72rem;font-weight:700;color:var(--text-muted);margin-bottom:0.15rem;}
+    .sum-value{font-size:1rem;font-weight:800;font-family:'JetBrains Mono',monospace;}
+    .sum-value.accent{color:var(--accent1);}
+    /* Buttons */
+    .btn{font-family:'Nunito',sans-serif;font-size:0.875rem;font-weight:800;padding:0.5rem 1rem;border-radius:8px;border:none;cursor:pointer;transition:opacity 0.15s;}
+    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;}
+    .btn-secondary{background:var(--surface);border:1.5px solid var(--border);color:var(--text-muted);}
+    .btn-sm{font-size:0.78rem;padding:0.35rem 0.75rem;border-radius:6px;}
+    .btn-add{width:100%;background:var(--surface2);border:1.5px dashed var(--border);color:var(--text-muted);border-radius:8px;padding:0.5rem;font-size:0.82rem;font-weight:700;cursor:pointer;transition:border-color 0.15s;}
+    .btn-add:hover{border-color:var(--accent1);color:var(--accent1);}
+    /* Event list */
+    .ev-list{display:flex;flex-direction:column;gap:0.5rem;}
+    .ev-item{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;cursor:pointer;transition:border-color 0.15s;}
+    .ev-item:hover{border-color:var(--accent1);}
+    .ev-item.active{border-color:var(--accent1);background:var(--surface);}
+    .ev-meta{font-size:0.72rem;color:var(--text-muted);}
+    .ev-actions{display:flex;gap:0.4rem;}
+    /* Toast */
+    #toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#3d2848;color:#fff;padding:0.5rem 1.25rem;border-radius:999px;font-size:0.82rem;font-weight:700;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:100;}
+    #toast.show{opacity:1;}
+    /* Status */
+    .status{font-size:0.72rem;color:var(--text-muted);text-align:center;padding:0.5rem;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="logo">イベント会計 — 管理</span>
+      <div class="header-actions">
+        <a href="/" class="btn btn-secondary btn-sm">公開ページ</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Event list -->
+    <div class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.6rem;">
+        <div class="section-title">イベント一覧</div>
+        <button class="btn btn-primary btn-sm" onclick="newEvent()">＋ 新規</button>
+      </div>
+      <div class="ev-list" id="ev-list">
+        <div class="status">読み込み中...</div>
+      </div>
+    </div>
+
+    <!-- Editor -->
+    <div id="editor" style="display:none">
+      <div class="section">
+        <div class="section-title">イベント情報</div>
+        <div class="card">
+          <div class="field">
+            <label>イベント名</label>
+            <input type="text" id="ev-name" placeholder="春の歓迎会" oninput="calc()">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>日付</label>
+              <input type="date" id="ev-date" oninput="calc()">
+            </div>
+            <div class="field">
+              <label>合計金額（円）</label>
+              <input type="number" id="ev-total" value="0" min="0" step="100" oninput="calc()">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>丸め単位</label>
+              <select id="ev-unit" onchange="calc()">
+                <option value="100">100円</option>
+                <option value="500" selected>500円</option>
+                <option value="1000">1000円</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>丸め方式</label>
+              <select id="ev-mode" onchange="calc()">
+                <option value="ceil">切り上げ</option>
+                <option value="round">四捨五入</option>
+                <option value="floor">切り捨て</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">参加者</div>
+        <div class="card">
+          <div class="p-header">
+            <span>名前</span><span>口数</span><span>参加</span><span>回収</span><span></span>
+          </div>
+          <div class="p-list" id="p-list"></div>
+          <button class="btn-add" onclick="addParticipant()">＋ 参加者を追加</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">集計</div>
+        <div class="card">
+          <div class="summary-grid">
+            <div class="sum-item"><div class="sum-label">合計金額</div><div class="sum-value" id="sum-total">—</div></div>
+            <div class="sum-item"><div class="sum-label">割り勘合計</div><div class="sum-value" id="sum-rounded">—</div></div>
+            <div class="sum-item"><div class="sum-label">端数</div><div class="sum-value" id="sum-delta">—</div></div>
+            <div class="sum-item"><div class="sum-label">未回収</div><div class="sum-value accent" id="sum-out">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+        <button class="btn btn-primary" style="flex:1" onclick="save()">保存して公開</button>
+        <button class="btn btn-secondary btn-sm" onclick="deleteEvent()">削除</button>
+      </div>
+      <div class="status" id="save-status"></div>
+    </div>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const yen = n => (Number(n)||0).toLocaleString('ja-JP') + '円';
+    const $ = id => document.getElementById(id);
+    let currentId = null;
+
+    // ---- Calculation (same algorithm as Python) ----
+    function roundBy(value, unit, mode) {
+      if (unit <= 0) return 0;
+      const x = value / unit;
+      if (mode === 'ceil') return Math.ceil(x) * unit;
+      if (mode === 'floor') return Math.floor(x) * unit;
+      return Math.round(x) * unit;
+    }
+
+    function getParticipants() {
+      return [...$('p-list').querySelectorAll('.p-row')].map(row => ({
+        name: row.querySelector('.p-name').value.trim(),
+        weight: parseFloat(row.querySelector('.p-weight').value) || 0,
+        attendance: row.querySelector('.p-att').value,
+        collected: row.querySelector('.p-col').value,
+      }));
+    }
+
+    function calc() {
+      const total = parseInt($('ev-total').value) || 0;
+      const unit = parseInt($('ev-unit').value) || 500;
+      const mode = $('ev-mode').value;
+      const rows = getParticipants();
+
+      const active = rows.filter(r => r.name && r.attendance === '参加');
+      const wsum = active.reduce((s, r) => s + r.weight, 0);
+
+      let roundedSum = 0, outstanding = 0;
+      const computed = rows.map(r => {
+        const isActive = r.name && r.attendance === '参加';
+        if (!isActive || wsum === 0) return { ...r, amount: 0 };
+        const raw = total * r.weight / wsum;
+        const amount = r.weight === 0 ? 0 : roundBy(raw, unit, mode);
+        roundedSum += amount;
+        if (r.collected !== 'はい') outstanding += amount;
+        return { ...r, amount };
+      });
+
+      const delta = roundedSum - total;
+      $('sum-total').textContent = yen(total);
+      $('sum-rounded').textContent = yen(roundedSum);
+      $('sum-delta').textContent = (delta >= 0 ? '+' : '') + yen(delta);
+      $('sum-out').textContent = yen(outstanding);
+
+      // Update amount labels in each row
+      const rows2 = $('p-list').querySelectorAll('.p-row');
+      computed.forEach((r, i) => {
+        const label = rows2[i]?.querySelector('.p-amount');
+        if (label) label.textContent = r.name && r.attendance === '参加' ? yen(r.amount) : '—';
+      });
+
+      return { computed, total, unit, mode, roundedSum, delta, outstanding };
+    }
+
+    function buildData() {
+      const { computed, total, unit, mode, roundedSum, delta, outstanding } = calc();
+      return {
+        event: {
+          name: $('ev-name').value.trim() || '無題',
+          date: $('ev-date').value || '',
+          totalAmount: total,
+          roundUnit: unit,
+          roundMode: mode,
+          payerName: '',
+        },
+        participants: computed.filter(r => r.name).map(r => ({
+          name: r.name, weight: r.weight,
+          attendance: r.attendance, collected: r.collected, amount: r.amount
+        })),
+        summary: {
+          total, roundedSum,
+          delta: roundedSum - total,
+          outstanding
+        }
+      };
+    }
+
+    // ---- Participants ----
+    function addParticipant(p = {}) {
+      const row = document.createElement('div');
+      row.className = 'p-row';
+      row.innerHTML = `
+        <input class="p-name" type="text" placeholder="名前" value="${p.name||''}" oninput="calc()">
+        <input class="p-weight" type="number" value="${p.weight??1}" min="0" step="0.5" style="text-align:center" oninput="calc()">
+        <select class="p-att" onchange="calc()">
+          <option value="参加" ${p.attendance!=='不参加'?'selected':''}>参加</option>
+          <option value="不参加" ${p.attendance==='不参加'?'selected':''}>不参加</option>
+        </select>
+        <select class="p-col" onchange="calc()">
+          <option value="いいえ" ${p.collected!=='はい'?'selected':''}>未回収</option>
+          <option value="はい" ${p.collected==='はい'?'selected':''}>回収済</option>
+        </select>
+        <button class="del" onclick="this.closest('.p-row').remove();calc()">✕</button>
+      `;
+      $('p-list').appendChild(row);
+      calc();
+    }
+
+    // ---- Save ----
+    async function save() {
+      const name = $('ev-name').value.trim() || '無題';
+      const id = currentId || name.replace(/[^a-zA-Z0-9ぁ-んァ-ン一-龥]/g, '_').slice(0, 40) + '_' + Date.now();
+      currentId = id;
+      const data = buildData();
+      try {
+        const r = await fetch('/api/events/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, data })
+        });
+        const j = await r.json();
+        if (j.ok) {
+          currentId = j.id;
+          toast('保存完了 ✓');
+          loadEventList();
+        } else { toast('エラー: ' + (j.error || '?')); }
+      } catch { toast('接続エラー（ローカルのみ保存可）'); }
+    }
+
+    async function deleteEvent() {
+      if (!currentId) return;
+      if (!confirm('このイベントを削除しますか？')) return;
+      await fetch(`/api/events/${currentId}`, { method: 'DELETE' });
+      currentId = null;
+      $('editor').style.display = 'none';
+      toast('削除しました');
+      loadEventList();
+    }
+
+    // ---- Load ----
+    async function loadEventList() {
+      try {
+        const r = await fetch('/events/index.json?t=' + Date.now());
+        const { events } = await r.json();
+        const list = $('ev-list');
+        if (!events.length) { list.innerHTML = '<div class="status">イベントなし</div>'; return; }
+        list.innerHTML = '';
+        for (const e of events) {
+          const item = document.createElement('div');
+          item.className = 'ev-item' + (e.id === currentId ? ' active' : '');
+          item.innerHTML = `
+            <div>
+              <div style="font-weight:800;font-size:0.9rem">${e.title}</div>
+              <div class="ev-meta">${e.date || '日付なし'}</div>
+            </div>
+            <div class="ev-actions">
+              <a href="/?event=${e.id}" target="_blank" class="btn btn-secondary btn-sm">公開</a>
+              <button class="btn btn-primary btn-sm" onclick="loadEvent('${e.id}')">編集</button>
+            </div>
+          `;
+          list.appendChild(item);
+        }
+      } catch { $('ev-list').innerHTML = '<div class="status">読み込みエラー</div>'; }
+    }
+
+    async function loadEvent(id) {
+      const r = await fetch(`/events/${id}.json?t=` + Date.now());
+      const data = await r.json();
+      currentId = id;
+      const ev = data.event || {};
+      $('ev-name').value = ev.name || '';
+      $('ev-date').value = ev.date || '';
+      $('ev-total').value = ev.totalAmount || 0;
+      $('ev-unit').value = String(ev.roundUnit || 500);
+      $('ev-mode').value = ev.roundMode || 'ceil';
+      $('p-list').innerHTML = '';
+      for (const p of (data.participants || [])) addParticipant(p);
+      $('editor').style.display = '';
+      calc();
+      document.querySelectorAll('.ev-item').forEach(el => el.classList.remove('active'));
+    }
+
+    function newEvent() {
+      currentId = null;
+      $('ev-name').value = '';
+      $('ev-date').value = new Date().toISOString().slice(0,10);
+      $('ev-total').value = 0;
+      $('ev-unit').value = '500';
+      $('ev-mode').value = 'ceil';
+      $('p-list').innerHTML = '';
+      addParticipant();
+      $('editor').style.display = '';
+      calc();
+      $('ev-name').focus();
+    }
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    loadEventList();
+  </script>
+</body>
+</html>
