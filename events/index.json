@@ -1,0 +1,10 @@
+{
+  "events": [
+    {
+      "id": "demo",
+      "title": "春の歓迎会（デモ）",
+      "date": "2026-04-10",
+      "json": "/events/demo.json"
+    }
+  ]
+}

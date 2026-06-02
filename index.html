@@ -5,100 +5,153 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>イベント会計</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #fdf6fb; --surface: #fff0f8; --surface2: #fce8f4;
       --border: #f0c8e0; --accent1: #c87ec0; --accent2: #e86fa0;
-      --text: #3d2848; --text-muted: #9a7aaa;
+      --accent3: #5bbfb0; --text: #3d2848; --text-muted: #9a7aaa;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Nunito', 'Meiryo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Header */
     header {
-      background: rgba(253,246,251,0.92); backdrop-filter: blur(12px);
-      border-bottom: 1.5px solid var(--border); padding: 0 1.5rem;
       position: sticky; top: 0; z-index: 10;
+      background: rgba(253,246,251,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid var(--border);
     }
-    .header-inner {
-      max-width: 720px; margin: 0 auto; height: 52px;
-      display: flex; align-items: center; justify-content: space-between;
+    .header-inner { max-width: 640px; margin: 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 1rem; }
+    .logo { font-size: 1rem; font-weight: 800; background: linear-gradient(90deg, var(--accent1), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    select#sel {
+      font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;
+      padding: 0.3rem 0.6rem; border: 1.5px solid var(--border); border-radius: 8px;
+      background: var(--surface); color: var(--text); outline: none; max-width: 160px;
     }
-    .logo {
-      font-size: 1rem; font-weight: 800;
-      background: linear-gradient(90deg, var(--accent1), var(--accent2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    select#sel:focus { border-color: var(--accent1); }
+    .refresh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); }
+    .refresh-dot.loading { background: var(--text-muted); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* Main */
+    main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+    /* Hero card */
+    .hero-card {
+      background: linear-gradient(135deg, #fff0f8 0%, #edf8f6 100%);
+      border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 1.5rem; margin-bottom: 1rem;
+      box-shadow: 0 4px 20px rgba(200,126,192,0.1);
     }
-    .logo-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
-    main { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
-    .card {
+    .event-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.2rem; }
+    .event-date { font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 1.25rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    .stat { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 0.75rem; text-align: center; }
+    .stat-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem; }
+    .stat-value { font-size: 1.1rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+    .stat-value.accent { color: var(--accent1); }
+    .stat-value.warn { color: var(--accent2); }
+
+    /* Progress */
+    .progress-wrap { margin-top: 1.25rem; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 700; }
+    .progress-bar { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent3), #8de8d8); border-radius: 999px; transition: width 0.5s; }
+
+    /* Participant list */
+    .section-title { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); margin: 1.25rem 0 0.75rem; letter-spacing: 0.05em; }
+    .participants { display: flex; flex-direction: column; gap: 0.5rem; }
+    .p-card {
       background: #fff; border: 1.5px solid var(--border);
-      border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;
-      box-shadow: 0 2px 12px rgba(200,126,192,0.08);
+      border-radius: 12px; padding: 0.75rem 1rem;
+      display: flex; align-items: center; gap: 0.75rem;
+      transition: border-color 0.15s;
     }
-    label { font-size: 0.875rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.4rem; }
-    select {
-      width: 100%; font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700;
-      padding: 0.5rem 0.75rem; border: 1.5px solid var(--border); border-radius: 8px;
-      background: var(--surface); color: var(--text); outline: none;
+    .p-card.absent { opacity: 0.45; }
+    .p-card.paid { border-color: rgba(91,191,176,0.35); }
+    .p-avatar {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--surface2), var(--border));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 800; color: var(--accent1);
     }
-    select:focus { border-color: var(--accent1); }
-    .meta {
-      margin-top: 1rem; padding: 0.75rem 1rem;
-      background: var(--surface2); border-radius: 8px;
-      font-size: 0.825rem; color: var(--text-muted); line-height: 1.6;
+    .p-card.paid .p-avatar { background: linear-gradient(135deg, rgba(91,191,176,0.15), rgba(91,191,176,0.25)); color: var(--accent3); }
+    .p-info { flex: 1; min-width: 0; }
+    .p-name { font-size: 0.9rem; font-weight: 800; }
+    .p-weight { font-size: 0.72rem; color: var(--text-muted); }
+    .p-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
+    .p-amount { font-size: 0.95rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+    .p-badge {
+      font-size: 0.7rem; font-weight: 800; padding: 0.1rem 0.5rem;
+      border-radius: 999px; font-family: 'JetBrains Mono', monospace;
     }
-    .meta strong { color: var(--accent1); font-weight: 800; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
-    thead th {
-      padding: 0.6rem 0.75rem; background: var(--surface2);
-      font-size: 0.8rem; font-weight: 800; text-align: left;
-      border-bottom: 1.5px solid var(--border); color: var(--text-muted);
-    }
-    tbody td { padding: 0.6rem 0.75rem; font-size: 0.875rem; border-bottom: 1px solid var(--border); }
-    td.right { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-    tbody tr:last-child td { border-bottom: none; }
-    .badge {
-      display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;
-    }
-    .badge.ok { background: rgba(91,191,176,0.12); color: #5bbfb0; border: 1px solid rgba(91,191,176,0.3); }
-    .badge.ng { background: rgba(232,111,160,0.12); color: var(--accent2); border: 1px solid rgba(232,111,160,0.3); }
-    .empty { text-align: center; padding: 3rem; color: var(--text-muted); }
+    .p-badge.ok { background: rgba(91,191,176,0.12); color: var(--accent3); border: 1px solid rgba(91,191,176,0.3); }
+    .p-badge.ng { background: rgba(232,111,160,0.1); color: var(--accent2); border: 1px solid rgba(232,111,160,0.25); }
+    .p-badge.skip { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Empty / loading */
+    .empty { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .empty p { font-size: 0.875rem; }
+
+    /* Footer */
+    footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); }
+    footer a { color: var(--accent1); text-decoration: none; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <div>
-        <span class="logo">イベント会計</span>
+      <span class="logo">イベント会計</span>
+      <div class="header-right">
+        <select id="sel"></select>
+        <div class="refresh-dot loading" id="dot" title="自動更新中"></div>
       </div>
-      <span class="logo-sub">by <a href="https://tnks1407.com" style="color:var(--accent1);text-decoration:none;">TNKS1407</a></span>
     </div>
   </header>
 
   <main>
-    <div class="card">
-      <label for="sel">イベントを選択</label>
-      <select id="sel"></select>
-      <div class="meta" id="meta" style="display:none"></div>
+    <div id="hero" style="display:none">
+      <div class="hero-card">
+        <div class="event-name" id="ev-name">—</div>
+        <div class="event-date" id="ev-date"></div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">合計</div>
+            <div class="stat-value" id="st-total">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">1人あたり</div>
+            <div class="stat-value accent" id="st-per">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">未回収</div>
+            <div class="stat-value warn" id="st-out">—</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>回収進捗</span>
+            <span id="prog-pct">0%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="section-title">参加者一覧</div>
+      <div class="participants" id="participants"></div>
     </div>
 
-    <div class="card" id="table-card" style="display:none">
-      <table>
-        <thead>
-          <tr>
-            <th>名前</th>
-            <th class="right">金額</th>
-            <th>参加</th>
-            <th>回収</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+    <div class="empty" id="empty">
+      <div class="empty-icon">📋</div>
+      <p>読み込み中...</p>
     </div>
-
-    <div class="empty" id="empty">イベントデータを読み込み中...</div>
   </main>
+
+  <footer>
+    <a href="https://tnks1407.com">TNKS1407</a>
+  </footer>
 
   <script>
     const yen = n => (Number(n) || 0).toLocaleString('ja-JP') + '円';
@@ -106,62 +159,85 @@
 
     async function loadIndex() {
       const r = await fetch('/events/index.json', { cache: 'no-store' });
-      const j = await r.json();
-      return j.events || [];
+      return (await r.json()).events || [];
     }
-
     async function loadEvent(id) {
       const r = await fetch(`/events/${id}.json`, { cache: 'no-store' });
       return await r.json();
     }
 
     function render(data) {
-      const ev = data.event || {}, s = data.summary || {};
-      const meta = $('meta');
-      meta.style.display = 'block';
-      meta.innerHTML = `
-        <strong>${ev.name || ''}</strong>　${ev.date || ''}<br>
-        合計 ${yen(s.total)} ／ 丸め後 ${yen(s.roundedSum)} ／ 端数 ${yen(s.delta)} ／ 未回収 ${yen(s.outstanding)}
-      `;
-      const tbody = $('tbody');
-      tbody.innerHTML = '';
-      for (const p of (data.participants || [])) {
-        const tr = document.createElement('tr');
-        const collected = p.collected === '済' || p.collected === true || p.collected === '○';
-        const participated = p.attendance === '参加' || p.attendance === true || p.attendance === '○';
-        tr.innerHTML = `
-          <td>${p.name || ''}</td>
-          <td class="right">${yen(p.amount)}</td>
-          <td>${participated ? '<span class="badge ok">参加</span>' : '<span class="badge ng">欠席</span>'}</td>
-          <td>${collected ? '<span class="badge ok">済</span>' : '<span class="badge ng">未</span>'}</td>
+      const ev = data.event || {}, s = data.summary || {}, ps = data.participants || [];
+      const attending = ps.filter(p => p.attendance === '参加' || p.attendance === true || p.attendance === '○');
+      const perPerson = attending.length > 0 ? s.roundedSum / attending.length : 0;
+      const collected = s.roundedSum - s.outstanding;
+      const pct = s.roundedSum > 0 ? Math.round(collected / s.roundedSum * 100) : 0;
+
+      $('ev-name').textContent = ev.name || '—';
+      $('ev-date').textContent = ev.date || '';
+      $('st-total').textContent = yen(s.total);
+      $('st-per').textContent = yen(Math.ceil(perPerson));
+      $('st-out').textContent = yen(s.outstanding);
+      $('prog-pct').textContent = pct + '%';
+      $('prog-fill').style.width = pct + '%';
+
+      const container = $('participants');
+      container.innerHTML = '';
+      for (const p of ps) {
+        const absent = p.attendance === '欠席' || p.attendance === false || p.attendance === '×';
+        const paid = !absent && (p.collected === '済' || p.collected === true || p.collected === '○');
+        const skip = absent || p.collected === '—' || p.collected === '-';
+
+        const card = document.createElement('div');
+        card.className = 'p-card' + (absent ? ' absent' : paid ? ' paid' : '');
+
+        const initial = (p.name || '?')[0];
+        const weight = p.weight !== undefined && p.weight !== 1 ? `（${p.weight}口）` : '';
+
+        card.innerHTML = `
+          <div class="p-avatar">${initial}</div>
+          <div class="p-info">
+            <div class="p-name">${p.name || ''}</div>
+            ${weight ? `<div class="p-weight">${weight}</div>` : ''}
+          </div>
+          <div class="p-right">
+            <div class="p-amount">${absent ? '—' : yen(p.amount)}</div>
+            <div class="p-badge ${skip ? 'skip' : paid ? 'ok' : 'ng'}">${skip ? (absent ? '欠席' : '—') : paid ? '回収済' : '未回収'}</div>
+          </div>
         `;
-        tbody.appendChild(tr);
+        container.appendChild(card);
       }
-      $('table-card').style.display = 'block';
+
+      $('hero').style.display = '';
       $('empty').style.display = 'none';
+      $('dot').classList.remove('loading');
     }
 
     (async function main() {
       try {
         const events = await loadIndex();
         const sel = $('sel');
-        if (events.length === 0) {
-          $('empty').textContent = 'イベントデータがありません';
+        if (!events.length) {
+          $('empty').querySelector('p').textContent = 'イベントデータがありません';
+          $('dot').classList.remove('loading');
           return;
         }
-        $('empty').style.display = 'none';
         for (const e of events) {
           const opt = document.createElement('option');
           opt.value = e.id;
-          opt.textContent = `${e.title || e.id}${e.date ? ' (' + e.date + ')' : ''}`;
+          opt.textContent = e.title || e.id;
           sel.appendChild(opt);
         }
-        const load = async () => { render(await loadEvent(sel.value)); };
+        const load = async () => {
+          $('dot').classList.add('loading');
+          render(await loadEvent(sel.value));
+        };
         sel.onchange = load;
         await load();
         setInterval(load, 5000);
-      } catch (e) {
-        $('empty').textContent = 'データの読み込みに失敗しました';
+      } catch(e) {
+        $('empty').querySelector('p').textContent = 'データの読み込みに失敗しました';
+        $('dot').classList.remove('loading');
       }
     })();
   </script>

@@ -1,2 +1,4 @@
 events/*.json
 !events/.gitkeep
+!events/demo.json
+!events/index.json
