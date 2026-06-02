@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>イベント会計</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdf6fb; --surface: #fff0f8; --surface2: #fce8f4;
+      --border: #f0c8e0; --accent1: #c87ec0; --accent2: #e86fa0;
+      --text: #3d2848; --text-muted: #9a7aaa;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Nunito', 'Meiryo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: rgba(253,246,251,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid var(--border); padding: 0 1.5rem;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header-inner {
+      max-width: 720px; margin: 0 auto; height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-size: 1rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .logo-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    main { max-width: 720px; margin: 0 auto; padding: 2rem 1rem; }
+    .card {
+      background: #fff; border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(200,126,192,0.08);
+    }
+    label { font-size: 0.875rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.4rem; }
+    select {
+      width: 100%; font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700;
+      padding: 0.5rem 0.75rem; border: 1.5px solid var(--border); border-radius: 8px;
+      background: var(--surface); color: var(--text); outline: none;
+    }
+    select:focus { border-color: var(--accent1); }
+    .meta {
+      margin-top: 1rem; padding: 0.75rem 1rem;
+      background: var(--surface2); border-radius: 8px;
+      font-size: 0.825rem; color: var(--text-muted); line-height: 1.6;
+    }
+    .meta strong { color: var(--accent1); font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    thead th {
+      padding: 0.6rem 0.75rem; background: var(--surface2);
+      font-size: 0.8rem; font-weight: 800; text-align: left;
+      border-bottom: 1.5px solid var(--border); color: var(--text-muted);
+    }
+    tbody td { padding: 0.6rem 0.75rem; font-size: 0.875rem; border-bottom: 1px solid var(--border); }
+    td.right { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    tbody tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;
+    }
+    .badge.ok { background: rgba(91,191,176,0.12); color: #5bbfb0; border: 1px solid rgba(91,191,176,0.3); }
+    .badge.ng { background: rgba(232,111,160,0.12); color: var(--accent2); border: 1px solid rgba(232,111,160,0.3); }
+    .empty { text-align: center; padding: 3rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <span class="logo">イベント会計</span>
+      </div>
+      <span class="logo-sub">by <a href="https://tnks1407.com" style="color:var(--accent1);text-decoration:none;">TNKS1407</a></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <label for="sel">イベントを選択</label>
+      <select id="sel"></select>
+      <div class="meta" id="meta" style="display:none"></div>
+    </div>
+
+    <div class="card" id="table-card" style="display:none">
+      <table>
+        <thead>
+          <tr>
+            <th>名前</th>
+            <th class="right">金額</th>
+            <th>参加</th>
+            <th>回収</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty" id="empty">イベントデータを読み込み中...</div>
+  </main>
+
+  <script>
+    const yen = n => (Number(n) || 0).toLocaleString('ja-JP') + '円';
+    const $ = id => document.getElementById(id);
+
+    async function loadIndex() {
+      const r = await fetch('/events/index.json', { cache: 'no-store' });
+      const j = await r.json();
+      return j.events || [];
+    }
+
+    async function loadEvent(id) {
+      const r = await fetch(`/events/${id}.json`, { cache: 'no-store' });
+      return await r.json();
+    }
+
+    function render(data) {
+      const ev = data.event || {}, s = data.summary || {};
+      const meta = $('meta');
+      meta.style.display = 'block';
+      meta.innerHTML = `
+        <strong>${ev.name || ''}</strong>　${ev.date || ''}<br>
+        合計 ${yen(s.total)} ／ 丸め後 ${yen(s.roundedSum)} ／ 端数 ${yen(s.delta)} ／ 未回収 ${yen(s.outstanding)}
+      `;
+      const tbody = $('tbody');
+      tbody.innerHTML = '';
+      for (const p of (data.participants || [])) {
+        const tr = document.createElement('tr');
+        const collected = p.collected === '済' || p.collected === true || p.collected === '○';
+        const participated = p.attendance === '参加' || p.attendance === true || p.attendance === '○';
+        tr.innerHTML = `
+          <td>${p.name || ''}</td>
+          <td class="right">${yen(p.amount)}</td>
+          <td>${participated ? '<span class="badge ok">参加</span>' : '<span class="badge ng">欠席</span>'}</td>
+          <td>${collected ? '<span class="badge ok">済</span>' : '<span class="badge ng">未</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      $('table-card').style.display = 'block';
+      $('empty').style.display = 'none';
+    }
+
+    (async function main() {
+      try {
+        const events = await loadIndex();
+        const sel = $('sel');
+        if (events.length === 0) {
+          $('empty').textContent = 'イベントデータがありません';
+          return;
+        }
+        $('empty').style.display = 'none';
+        for (const e of events) {
+          const opt = document.createElement('option');
+          opt.value = e.id;
+          opt.textContent = `${e.title || e.id}${e.date ? ' (' + e.date + ')' : ''}`;
+          sel.appendChild(opt);
+        }
+        const load = async () => { render(await loadEvent(sel.value)); };
+        sel.onchange = load;
+        await load();
+        setInterval(load, 5000);
+      } catch (e) {
+        $('empty').textContent = 'データの読み込みに失敗しました';
+      }
+    })();
+  </script>
+</body>
+</html>
