@@ -5,31 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>イベント会計 — 管理</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg:#fdf6fb;--surface:#fff0f8;--surface2:#fce8f4;
-      --border:#f0c8e0;--accent1:#c87ec0;--accent2:#e86fa0;
-      --accent3:#5bbfb0;--text:#3d2848;--text-muted:#9a7aaa;
+      --bg:#f5f2ec;--surface:#faf8f4;--surface2:#f0ece6;
+      --border:#e3dbd0;--accent1:#3c7876;--accent2:#5a9e9b;
+      --accent3:#5bbfb0;--text:#1d1b17;--text-muted:#7d7568;
     }
     *{margin:0;padding:0;box-sizing:border-box;}
-    body{font-family:'Nunito','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-    header{position:sticky;top:0;z-index:10;background:rgba(253,246,251,0.92);backdrop-filter:blur(12px);border-bottom:1.5px solid var(--border);}
+    body{font-family:'Zen Kaku Gothic New','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    header{position:sticky;top:0;z-index:10;background:rgba(245,242,236,0.90);backdrop-filter:blur(12px);border-bottom:1.5px solid var(--border);}
     .header-inner{max-width:720px;margin:0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;}
-    .logo{font-size:1rem;font-weight:800;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .logo{font-size:1rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
     .header-actions{display:flex;gap:0.5rem;}
     main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 3rem;}
     .section{margin-bottom:1.25rem;}
     .section-title{font-size:0.78rem;font-weight:800;color:var(--text-muted);margin-bottom:0.6rem;letter-spacing:0.05em;}
-    .card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;box-shadow:0 2px 12px rgba(200,126,192,0.08);}
+    .card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;box-shadow:0 2px 12px rgba(60,120,118,0.08);}
     .field{margin-bottom:0.875rem;}
     label{display:block;font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:0.3rem;}
     input[type=text],input[type=date],input[type=number],select{
-      width:100%;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;
+      width:100%;font-family:'Zen Kaku Gothic New',sans-serif;font-size:0.9rem;font-weight:700;
       padding:0.45rem 0.75rem;border:1.5px solid var(--border);border-radius:8px;
       background:var(--surface);color:var(--text);outline:none;
     }
-    input:focus,select:focus{border-color:var(--accent1);}
+    input:focus,select:focus{border-color:var(--accent);}
     .field-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
     /* Participants */
     .p-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;}
@@ -55,23 +55,23 @@
     .sum-item{background:var(--surface2);border-radius:10px;padding:0.6rem 0.75rem;}
     .sum-label{font-size:0.72rem;font-weight:700;color:var(--text-muted);margin-bottom:0.15rem;}
     .sum-value{font-size:1rem;font-weight:800;font-family:'JetBrains Mono',monospace;}
-    .sum-value.accent{color:var(--accent1);}
+    .sum-value.accent{color:var(--accent);}
     /* Buttons */
-    .btn{font-family:'Nunito',sans-serif;font-size:0.875rem;font-weight:800;padding:0.5rem 1rem;border-radius:8px;border:none;cursor:pointer;transition:opacity 0.15s;}
-    .btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;}
+    .btn{font-family:'Zen Kaku Gothic New',sans-serif;font-size:0.875rem;font-weight:800;padding:0.5rem 1rem;border-radius:8px;border:none;cursor:pointer;transition:opacity 0.15s;}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;}
     .btn-secondary{background:var(--surface);border:1.5px solid var(--border);color:var(--text-muted);}
     .btn-sm{font-size:0.78rem;padding:0.35rem 0.75rem;border-radius:6px;}
     .btn-add{width:100%;background:var(--surface2);border:1.5px dashed var(--border);color:var(--text-muted);border-radius:8px;padding:0.5rem;font-size:0.82rem;font-weight:700;cursor:pointer;transition:border-color 0.15s;}
-    .btn-add:hover{border-color:var(--accent1);color:var(--accent1);}
+    .btn-add:hover{border-color:var(--accent);color:var(--accent);}
     /* Event list */
     .ev-list{display:flex;flex-direction:column;gap:0.5rem;}
     .ev-item{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;cursor:pointer;transition:border-color 0.15s;}
-    .ev-item:hover{border-color:var(--accent1);}
-    .ev-item.active{border-color:var(--accent1);background:var(--surface);}
+    .ev-item:hover{border-color:var(--accent);}
+    .ev-item.active{border-color:var(--accent);background:var(--surface);}
     .ev-meta{font-size:0.72rem;color:var(--text-muted);}
     .ev-actions{display:flex;gap:0.4rem;}
     /* Toast */
-    #toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#3d2848;color:#fff;padding:0.5rem 1.25rem;border-radius:999px;font-size:0.82rem;font-weight:700;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:100;}
+    #toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1d1b17;color:#fff;padding:0.5rem 1.25rem;border-radius:999px;font-size:0.82rem;font-weight:700;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:100;}
     #toast.show{opacity:1;}
     /* Status */
     .status{font-size:0.72rem;color:var(--text-muted);text-align:center;padding:0.5rem;}

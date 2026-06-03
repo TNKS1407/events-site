@@ -5,31 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>イベント会計</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fdf6fb; --surface: #fff0f8; --surface2: #fce8f4;
-      --border: #f0c8e0; --accent1: #c87ec0; --accent2: #e86fa0;
-      --accent3: #5bbfb0; --text: #3d2848; --text-muted: #9a7aaa;
+      --bg: #f5f2ec; --surface: #faf8f4; --surface2: #f0ece6;
+      --border: #e3dbd0; --accent: #3c7876; --accent2: #5a9e9b;
+      --accent3: #8c6d4f; --text: #1d1b17; --text-muted: #7d7568;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Nunito', 'Meiryo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body { font-family: 'Zen Kaku Gothic New', 'Meiryo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
     /* Header */
     header {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(253,246,251,0.92); backdrop-filter: blur(12px);
+      background: rgba(245,242,236,0.90); backdrop-filter: blur(12px);
       border-bottom: 1.5px solid var(--border);
     }
     .header-inner { max-width: 640px; margin: 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 1rem; }
-    .logo { font-size: 1rem; font-weight: 800; background: linear-gradient(90deg, var(--accent1), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo { font-size: 1rem; font-weight: 800; background: none; color: var(--accent);  }
     .header-right { display: flex; align-items: center; gap: 0.75rem; }
     select#sel {
-      font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700;
+      font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 0.8rem; font-weight: 700;
       padding: 0.3rem 0.6rem; border: 1.5px solid var(--border); border-radius: 8px;
       background: var(--surface); color: var(--text); outline: none; max-width: 160px;
     }
-    select#sel:focus { border-color: var(--accent1); }
+    select#sel:focus { border-color: var(--accent); }
     .refresh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); }
     .refresh-dot.loading { background: var(--text-muted); animation: pulse 1s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
@@ -39,10 +39,10 @@
 
     /* Hero card */
     .hero-card {
-      background: linear-gradient(135deg, #fff0f8 0%, #edf8f6 100%);
+      background: linear-gradient(135deg, #faf8f4 0%, #edf8f6 100%);
       border: 1.5px solid var(--border); border-radius: 20px;
       padding: 1.5rem; margin-bottom: 1rem;
-      box-shadow: 0 4px 20px rgba(200,126,192,0.1);
+      box-shadow: 0 4px 20px rgba(60,120,118,0.1);
     }
     .event-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.2rem; }
     .event-date { font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 1.25rem; }
@@ -50,7 +50,7 @@
     .stat { background: rgba(255,255,255,0.7); border-radius: 12px; padding: 0.75rem; text-align: center; }
     .stat-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem; }
     .stat-value { font-size: 1.1rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text); }
-    .stat-value.accent { color: var(--accent1); }
+    .stat-value.accent { color: var(--accent); }
     .stat-value.warn { color: var(--accent2); }
 
     /* Progress */
@@ -74,7 +74,7 @@
       width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
       background: linear-gradient(135deg, var(--surface2), var(--border));
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.9rem; font-weight: 800; color: var(--accent1);
+      font-size: 0.9rem; font-weight: 800; color: var(--accent);
     }
     .p-card.paid .p-avatar { background: linear-gradient(135deg, rgba(91,191,176,0.15), rgba(91,191,176,0.25)); color: var(--accent3); }
     .p-info { flex: 1; min-width: 0; }
@@ -97,7 +97,7 @@
 
     /* Footer */
     footer { text-align: center; padding: 1.5rem; font-size: 0.75rem; color: var(--text-muted); }
-    footer a { color: var(--accent1); text-decoration: none; }
+    footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
